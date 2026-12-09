@@ -1,0 +1,33 @@
+name: Deploy crm-pull (Edge Function + CRM secrets)
+
+on:
+  workflow_dispatch:
+    inputs:
+      atype:
+        description: CRM account type used on the login screen
+        type: choice
+        options: [admin, user, hr]
+        default: admin
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Deploy function and set secrets
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          CRM_USER: ${{ secrets.CRM_USER }}
+          CRM_PASS: ${{ secrets.CRM_PASS }}
+          CRM_ATYPE: ${{ inputs.atype }}
+          SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+        run: |
+          set -e
+          [ -n "$SUPABASE_ACCESS_TOKEN" ] || { echo "Missing SUPABASE_ACCESS_TOKEN"; exit 1; }
+          [ -n "$CRM_USER" ] && [ -n "$CRM_PASS" ] || { echo "Missing CRM_USER / CRM_PASS"; exit 1; }
+          REF=$(echo "$SUPABASE_URL" | sed -E 's#https://([^.]+)\..*#\1#')
+          supabase functions deploy crm-pull --project-ref "$REF" --use-api --yes
+          supabase secrets set --yes --project-ref "$REF" CRM_USER="$CRM_USER" CRM_PASS="$CRM_PASS" CRM_ATYPE="$CRM_ATYPE"
