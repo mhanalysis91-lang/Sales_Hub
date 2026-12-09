@@ -14,3 +14,7 @@ Sales reporting system (CIRA 1/2/3 + OTC lines), built on Supabase + GitHub Page
 3. `supabase/03_auth.sql` - admin-only access
 4. `supabase/04_make_admin.sql` - marks the login as admin (NOT in this repo)
 5. `supabase/05_edit_functions.sql` - functions used by the edit screens (move bricks, change rep/manager, add box, copy line)
+
+
+## Distributors report
+Run `supabase/07_distributors.sql` once. Then use Distributors > Upload files with the weekly Ibn Sina file and the POS sales + stock files. Value = units x approved price from Products.

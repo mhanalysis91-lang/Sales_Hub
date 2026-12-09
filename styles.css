@@ -356,3 +356,64 @@ table.mini td small { display: block; color: var(--muted); font-size: 11px; }
   .kpi-v { font-size: 22px; }
 }
 svg.chart rect { stroke: none; }
+
+/* ---------- Distributors report ---------- */
+.flt-note { align-self: end; margin: 0 0 6px; font-size: 13px; }
+.modal.wide { max-width: 680px; }
+.up-out { margin-top: 10px; }
+.up-out .err { color: #b3122a; font-size: 14px; }
+.up-card { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; }
+.up-card h3 { margin: 0 0 4px; font-size: 15px; }
+.up-un { max-height: 240px; overflow-y: auto; margin-top: 6px; }
+.up-row { display: grid; grid-template-columns: 1fr 200px; gap: 8px; align-items: center; padding: 4px 0; border-top: 1px solid var(--border); }
+.up-name { font-size: 13px; overflow-wrap: anywhere; }
+.up-row select { margin: 0; width: 100%; }
+.empty { padding: 28px 8px; }
+.pdf-stage { position: fixed; left: -12000px; top: 0; width: 1123px; }
+
+.dpage { margin-top: 14px; padding: 22px 26px 18px; background: #fff; color: #17202b; border: 1px solid #dfe5ea; border-radius: 12px; font-family: "Segoe UI", Arial, sans-serif; }
+.dpage.pdf { width: 1123px; height: 794px; margin: 0; padding: 30px 40px 20px; border: 0; border-radius: 0; overflow: hidden; box-sizing: border-box; position: relative; }
+.dh { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 12px; border-bottom: 3px solid #0b8340; margin-bottom: 14px; }
+.dh h2 { margin: 0; font-size: 26px; font-weight: 600; color: #0b8340; letter-spacing: -.2px; }
+.dh p { margin: 4px 0 0; font-size: 13px; color: #5d6b7c; }
+.dh-logo { height: 54px; width: auto; flex: none; }
+.dpage.pdf .dh-logo { height: 62px; }
+.dbody { display: grid; gap: 16px; }
+.dbody.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+.dbody.cols { grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+.dscroll { overflow-x: auto; }
+.dchartwrap { overflow-x: auto; }
+.dchart { display: block; max-width: 100%; height: auto; }
+.dpage h3 { margin: 14px 0 6px; font-size: 14px; color: #17202b; }
+table.dt { width: 100%; border-collapse: collapse; font-size: 13px; color: #17202b; }
+table.dt th { background: #0b8340; color: #fff; font-weight: 600; text-align: left; padding: 6px 8px; font-size: 12px; white-space: nowrap; }
+table.dt th.n, table.dt td.n, table.dt td.gr { text-align: right; font-variant-numeric: tabular-nums; }
+table.dt td { padding: 5px 8px; border-bottom: 1px solid #e8edf1; }
+table.dt tbody tr:nth-child(even):not(.grp):not(.tot) td { background: #f7faf8; }
+table.dt td.gr { font-weight: 600; min-width: 52px; }
+table.dt tr.grp td { background: #e4f1ea; color: #0b6b36; font-weight: 600; font-size: 12px; padding: 4px 8px; border-bottom: 0; }
+table.dt tr.tot td { background: #f0f3f6; font-weight: 700; border-top: 2px solid #0b8340; }
+table.dt.big { font-size: 15px; }
+table.dt.big td { padding: 9px 10px; }
+.dpage.pdf table.dt { font-size: 10px; }
+.dpage.pdf table.dt th { padding: 3px 6px; font-size: 10px; }
+.dpage.pdf table.dt tr.grp td { padding: 2px 6px; }
+.dpage.pdf table.dt td { padding: 1.2px 6px; line-height: 1.25; }
+.dpage.pdf table.dt.big { font-size: 14px; }
+.dpage.pdf table.dt.big td { padding: 8px 10px; }
+.dpage.pdf table.dt.big th { font-size: 12px; padding: 7px 10px; }
+.dnote { margin: 0 0 8px; padding: 7px 10px; background: #fff6e0; color: #7a5a00; border-radius: 6px; font-size: 12.5px; }
+.dfoot { margin: 10px 0 0; font-size: 11px; color: #5d6b7c; }
+.dpage.pdf .dfoot { position: absolute; left: 40px; bottom: 14px; margin: 0; }
+.dpage.cover { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: #fff; }
+.cv-logo { width: 260px; height: auto; margin-bottom: 26px; }
+.dpage.cover h1 { margin: 0; font-size: 44px; font-weight: 600; color: #0b8340; letter-spacing: -.5px; }
+.cv-sub { margin: 8px 0 24px; font-size: 20px; color: #17202b; }
+.cv-per { margin: 3px 0; font-size: 16px; color: #5d6b7c; }
+@media (max-width: 800px) {
+  .dbody.two { grid-template-columns: 1fr; }
+  .up-row { grid-template-columns: 1fr; }
+  .dpage { padding: 16px 14px; }
+  .dh h2 { font-size: 20px; }
+  .dh-logo { height: 40px; }
+}
