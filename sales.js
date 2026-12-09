@@ -235,9 +235,9 @@
       var tip = MONTHS[m] + ": sales " + fmt(s[m]) + ", target " + fmt(t[m]) + ", " + pct(s[m], t[m]);
       var gEl = svg("g", {});
       gEl.appendChild(svg("title", {}, tip));
-      if (m <= T && s[m] > 0) gEl.appendChild(svg("rect", { x: x, y: H - B - hS, width: bw, height: hS, rx: 3, fill: "var(--accent)" }));
+      if (m <= T && s[m] > 0) gEl.appendChild(svg("rect", { x: x, y: H - B - hS, width: bw, height: hS, rx: 3, fill: "var(--accent)", stroke: "none" }));
       if (t[m] > 0) gEl.appendChild(svg("line", { x1: x - 5, x2: x + bw + 5, y1: H - B - hT, y2: H - B - hT, stroke: "var(--text)", "stroke-width": "2.5", "stroke-linecap": "round" }));
-      gEl.appendChild(svg("rect", { x: L + cw * m, y: Tp, width: cw, height: H - Tp - B, fill: "transparent" }));
+      gEl.appendChild(svg("rect", { x: L + cw * m, y: Tp, width: cw, height: H - Tp - B, fill: "transparent", stroke: "none" }));
       root.appendChild(gEl);
       root.appendChild(svg("text", { x: L + cw * m + cw / 2, y: H - 8, "text-anchor": "middle", class: "ax" + (m > T ? " dim" : "") }, MONTHS[m]));
     }

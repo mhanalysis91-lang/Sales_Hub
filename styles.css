@@ -355,3 +355,4 @@ table.mini td small { display: block; color: var(--muted); font-size: 11px; }
   .hb-t { grid-column: 1 / -1; order: 3; }
   .kpi-v { font-size: 22px; }
 }
+svg.chart rect { stroke: none; }
