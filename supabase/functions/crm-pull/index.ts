@@ -3,7 +3,6 @@
 // Admin-only. Secrets (set in Supabase dashboard): CRM_USER, CRM_PASS, CRM_ATYPE (optional, default "admin"), CRM_BASE (optional).
 // Body: { year: 2026, month: 1..12, line_id: 1..4, kind?: "v" | "u" }   v = values (default), u = units
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { parseHTML } from "npm:linkedom@0.18";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -67,29 +66,29 @@ class Crm {
 
 type Row = { territory: string; rep: string; product: string; s: number; t: number };
 
+// The CRM returns sloppy HTML (unclosed td/th/tr), so a DOM parser builds a different tree than a browser.
+// We split the raw text on each main report row and read the first numbers table of each row instead.
 function parseReport(html: string) {
-  const { document } = parseHTML(html);
-  const nums = (cell: Element) =>
-    [...cell.querySelectorAll("th")]
-      .filter((x) => !x.querySelector("th"))
-      .map((x) => (x.textContent ?? "").trim())
-      .filter((x) => x !== "")
-      .map((x) => parseFloat(x.replace(/,/g, "").replace("%", "")));
-  const trs = [...document.querySelectorAll("tr")].filter(
-    (t) => t.children.length >= 8 && t.children.length % 2 === 0 && (t.children[2]?.textContent ?? "").trim() === "|",
-  );
+  const strip = (x: string) => x.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+  const segs = html.split(/<tr\s+align\s*=\s*["']?center["']?[^>]*>/i).slice(1);
   const rows: Row[] = [];
   let mode = "", terr = "", rep = "";
   const cprod: Record<string, [number, number]> = {};
   const tprod: Record<string, [number, number]> = {};
-  let sawHeader = false;
-  for (const tr of trs) {
-    const ch = [...tr.children];
-    if (/Territory Name/.test(tr.textContent ?? "")) { sawHeader = true; continue; }
-    const type = (ch[0].textContent ?? "").trim();
-    const name = (ch[1].textContent ?? "").replace(/\s+/g, " ").trim();
-    const [s = 0, t = 0] = nums(ch[5]);
-    if (type === "T") { mode = "T"; terr = name; rep = (ch[3].textContent ?? "").trim(); }
+  for (const seg of segs) {
+    const m = seg.match(/^\s*<td[^>]*>([^<]*)/i);
+    if (!m) continue;
+    const type = m[1].trim();
+    if (type === "#") continue;
+    const ti = seg.search(/<table/i);
+    const head = ti < 0 ? seg : seg.slice(0, ti);
+    const nobrs = [...head.matchAll(/<nobr>([\s\S]*?)<\/nobr>/gi)].map((x) => strip(x[1]));
+    const name = nobrs[0] ?? "";
+    const tb = seg.match(/<table[^>]*>([\s\S]*?)<\/table>/i);
+    if (!tb) continue;
+    const nums = [...tb[1].matchAll(/<th[^>]*>\s*(-?[\d,]+(?:\.\d+)?)\s*(?=<)/gi)].map((x) => parseFloat(x[1].replace(/,/g, "")));
+    const s = nums[0] ?? 0, t = nums[1] ?? 0;
+    if (type === "T") { mode = "T"; terr = name; rep = nobrs[1] ?? ""; }
     else if (type === "C") { mode = "C"; }
     else if (type !== "") { mode = "O"; }
     else if (mode === "T") {
@@ -105,7 +104,7 @@ function parseReport(html: string) {
   }
   const lineS = Object.values(cprod).reduce((x, v) => x + v[0], 0);
   const lineT = Object.values(cprod).reduce((x, v) => x + v[1], 0);
-  return { sawHeader, rows, lineS, lineT };
+  return { sawHeader: html.includes("Territory Name"), rows, lineS, lineT };
 }
 
 Deno.serve(async (req) => {
