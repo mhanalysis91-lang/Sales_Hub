@@ -176,8 +176,8 @@
     var table = el("table", { class: "sa" });
     var head = el("tr", {});
     head.appendChild(el("th", { class: "sticky", text: S.level === "territory" ? "Rep / territory" : S.level === "product" ? "Product" : "Line" }));
-    MONTHS.forEach(function (m, i) { head.appendChild(el("th", { class: "num" + (i > T ? " future" : ""), text: m })); });
     ["YTD sales", "YTD target", "YTD %"].forEach(function (h) { head.appendChild(el("th", { class: "num ytd", text: h })); });
+    MONTHS.forEach(function (m, i) { head.appendChild(el("th", { class: "num" + (i > T ? " future" : ""), text: m })); });
     table.appendChild(el("thead", {}, [head]));
     var body = el("tbody", {});
     var list = rows.slice();
@@ -187,14 +187,14 @@
       var name = el("td", { class: "sticky" }, [el("span", { class: "nm", text: o.label })]);
       if (o.sub) name.appendChild(el("span", { class: "sub", text: o.sub, title: o.sub }));
       tr.appendChild(name);
-      for (var m = 0; m < 12; m++) {
-        var c = cellFor(o, m);
-        tr.appendChild(el("td", { class: "num " + c.cls + (m > T ? " future" : ""), text: c.text }));
-      }
       var ys = sum(o.s, T), yt = sum(o.t, T);
       tr.appendChild(el("td", { class: "num ytd", text: fmt(ys) }));
       tr.appendChild(el("td", { class: "num ytd", text: fmt(yt) }));
       tr.appendChild(el("td", { class: "num ytd " + achClass(ys, yt), text: pct(ys, yt) }));
+      for (var m = 0; m < 12; m++) {
+        var c = cellFor(o, m);
+        tr.appendChild(el("td", { class: "num " + c.cls + (m > T ? " future" : ""), text: c.text }));
+      }
       body.appendChild(tr);
     });
     table.appendChild(body);
