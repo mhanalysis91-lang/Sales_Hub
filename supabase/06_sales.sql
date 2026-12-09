@@ -19,3 +19,15 @@ create index if not exists sales_monthly_ym_idx on public.sales_monthly (year, m
 alter table public.sales_monthly enable row level security;
 create policy sales_monthly_admin_all on public.sales_monthly
   for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- Aggregated views used by the Sales Analysis / Sales Dashboard screens (RLS of sales_monthly applies).
+create or replace view public.sales_line_month with (security_invoker = true) as
+  select year, month, line_id, product_name,
+         sum(sales_value) as sales_value, sum(target_value) as target_value,
+         sum(sales_units) as sales_units, sum(target_units) as target_units
+  from public.sales_monthly group by year, month, line_id, product_name;
+
+create or replace view public.sales_territory_month with (security_invoker = true) as
+  select year, month, line_id, territory, max(rep_name) as rep_name,
+         sum(sales_value) as sales_value, sum(target_value) as target_value
+  from public.sales_monthly group by year, month, line_id, territory;

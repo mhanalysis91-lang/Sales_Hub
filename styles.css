@@ -295,3 +295,63 @@ table.data td.act { text-align: right; }
 @media (prefers-reduced-motion: reduce) {
   .sidebar, .chev { transition: none; }
 }
+
+/* ---------- Sales Analysis + Dashboard ---------- */
+.flt { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+.flt select { width: auto; min-width: 130px; margin: 0; }
+.pullbar { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: var(--accent-soft); color: var(--text); font-size: 14px; }
+.sa-wrap { overflow: auto; max-height: 70vh; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+table.sa { border-collapse: separate; border-spacing: 0; font-size: 13px; font-variant-numeric: tabular-nums; min-width: 100%; }
+table.sa th, table.sa td { padding: 8px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; text-align: left; background: var(--surface); }
+table.sa thead th { position: sticky; top: 0; z-index: 2; background: var(--bg); color: var(--muted); font-weight: 500; }
+table.sa .num { text-align: right; }
+table.sa .sticky { position: sticky; left: 0; z-index: 1; min-width: 190px; max-width: 260px; overflow: hidden; text-overflow: ellipsis; box-shadow: 1px 0 0 var(--border); }
+table.sa thead th.sticky { z-index: 3; }
+table.sa .sticky .nm { display: block; font-weight: 500; }
+table.sa .sticky .sub { display: block; font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+table.sa .future { color: var(--muted); }
+table.sa .ytd { background: var(--accent-soft); font-weight: 600; }
+table.sa thead th.ytd { color: var(--text); }
+table.sa tr.total td { font-weight: 600; border-top: 2px solid var(--border); }
+.ach-ok { color: var(--accent); font-weight: 600; }
+.ach-mid { color: var(--warn); font-weight: 600; }
+.ach-low { color: var(--danger); font-weight: 600; }
+.note { font-size: 13px; margin-top: 10px; }
+
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.kpi-l { font-size: 13px; color: var(--muted); }
+.kpi-v { font-size: 26px; font-weight: 600; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+.kpi-s { font-size: 12px; color: var(--muted); }
+.dgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; min-width: 0; }
+.card.wide { grid-column: 1 / -1; }
+.card h2 { font-size: 15px; margin: 0 0 12px; }
+svg.chart { width: 100%; height: auto; display: block; }
+svg.chart .ax { font-size: 11px; fill: var(--muted); }
+svg.chart .ax.dim { opacity: .55; }
+.legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.legend .sw { display: inline-block; vertical-align: middle; margin-right: 6px; }
+.legend .sw.bar { width: 12px; height: 12px; border-radius: 3px; background: var(--accent); }
+.legend .sw.tick { width: 16px; height: 3px; border-radius: 2px; background: var(--text); }
+.hbars { display: flex; flex-direction: column; gap: 12px; }
+.hb { display: grid; grid-template-columns: minmax(90px, 30%) 1fr auto; gap: 10px; align-items: center; font-size: 13px; }
+.hb-l small { display: block; color: var(--muted); font-size: 11px; }
+.hb-t { height: 10px; background: var(--off-soft); border-radius: 999px; overflow: hidden; }
+.hb-f { height: 100%; border-radius: 999px; background: var(--accent); }
+.hb-f.ach-mid { background: var(--warn); }
+.hb-f.ach-low { background: var(--danger); }
+.hb-n { text-align: right; font-variant-numeric: tabular-nums; }
+.hb-n b { display: block; font-weight: 600; }
+.hb-n span { font-size: 12px; }
+table.mini { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+table.mini th, table.mini td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+table.mini th { color: var(--muted); font-weight: 500; }
+table.mini .num { text-align: right; }
+table.mini td small { display: block; color: var(--muted); font-size: 11px; }
+@media (max-width: 720px) {
+  .dgrid { grid-template-columns: 1fr; }
+  .hb { grid-template-columns: 1fr auto; }
+  .hb-t { grid-column: 1 / -1; order: 3; }
+  .kpi-v { font-size: 22px; }
+}

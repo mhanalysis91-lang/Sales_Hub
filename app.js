@@ -1431,6 +1431,8 @@
     settings: { title: "Settings", load: null, render: function () { $("settings-email").textContent = state.user ? state.user.email : ""; } }
   };
 
+  window.SalesHubCore = { sb: sb, el: el, state: state, ROUTES: ROUTES, toast: toast, openForm: openForm, friendly: friendly };
+
   function routeName() {
     var h = (window.location.hash || "").replace(/^#\/?/, "");
     return ROUTES[h] ? h : "mapping";
