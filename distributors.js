@@ -424,7 +424,7 @@
   function renderRoot() {
     var root = $("dist-root");
     root.textContent = "";
-    $("dist-pdf").disabled = !D.month;
+    $("dist-pdf").disabled = !D.month; $("dist-ppt").disabled = !D.month;
     if (!D.loaded) { root.appendChild(el("p", { class: "muted", text: "Loading..." })); return; }
     if (!D.month || !D.report) {
       root.appendChild(el("div", { class: "empty" }, [
@@ -492,6 +492,120 @@
     } finally {
       if (stage.parentNode) stage.parentNode.removeChild(stage);
       btn.disabled = false; btn.textContent = old; D.busy = false;
+    }
+  }
+
+  /* ---------- PowerPoint (editable) ---------- */
+  function logoData() {
+    return fetch("cira-logo.png").then(function (r) { return r.blob(); }).then(function (b) {
+      return new Promise(function (res) { var f = new FileReader(); f.onload = function () { res(f.result); }; f.readAsDataURL(b); });
+    });
+  }
+  async function downloadPpt() {
+    if (!D.report || D.busy) return;
+    D.busy = true;
+    var btn = $("dist-ppt"), old = btn.textContent;
+    btn.disabled = true; btn.textContent = "Building PowerPoint...";
+    try {
+      if (!window.PptxGenJS) await loadScript("https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js");
+      var logo = await logoData();
+      var P = new window.PptxGenJS();
+      P.layout = "LAYOUT_WIDE";
+      var rep = D.report, nm = names(), sub = asOfText();
+      var FONTN = "Arial", GREEN = "0B8340", INKC = "17202B", SUBC = "5D6B7C";
+      var LW = 1.45, LH = LW * 317 / 420;
+
+      function head(slide, title, subtitle) {
+        slide.background = { color: "FFFFFF" };
+        slide.addText(title, { x: 0.5, y: 0.3, w: 9.5, h: 0.5, fontFace: FONTN, fontSize: 24, bold: true, color: GREEN, margin: 0 });
+        slide.addText(subtitle, { x: 0.5, y: 0.82, w: 9.5, h: 0.3, fontFace: FONTN, fontSize: 12, color: SUBC, margin: 0 });
+        slide.addImage({ data: logo, x: 13.33 - 0.5 - LW, y: 0.2, w: LW, h: LH });
+        slide.addShape(P.ShapeType.rect, { x: 0.5, y: 1.3, w: 12.33, h: 0.035, fill: { color: GREEN }, line: { color: GREEN, width: 0 } });
+      }
+      function growthOpt(a, b) {
+        var g = growth(a, b), o = { align: "right", bold: true, fontFace: FONTN, fontSize: 8, color: INKC };
+        if (g !== null && g < 0) { o.fill = { color: "FDE8EA" }; o.color = "B3122A"; }
+        else if (g !== null && g > 0) { o.fill = { color: "E6F4EC" }; o.color = "0A6E37"; }
+        return { text: growthText(a, b), options: o };
+      }
+      function cell(t, o) { return { text: String(t), options: Object.assign({ fontFace: FONTN, fontSize: 8, color: INKC }, o || {}) }; }
+      function headRow(cols) {
+        return cols.map(function (c, i) { return cell(c, { bold: true, color: "FFFFFF", fill: { color: GREEN }, align: i ? "right" : "left" }); });
+      }
+      function unitRows(flat, cols, total) {
+        var rows = [headRow(cols)];
+        flat.forEach(function (f, i) {
+          if (f.group) { rows.push([cell(f.group, { bold: true, color: "0B6B36", fill: { color: "E4F1EA" }, colspan: cols.length })]); return; }
+          var z = i % 2 ? { fill: { color: "F7FAF8" } } : {};
+          rows.push([cell(f.row.name, z), cell(fmt(f.a), Object.assign({ align: "right" }, z)), cell(fmt(f.b), Object.assign({ align: "right" }, z)), growthOpt(f.a, f.b), cell(fmt(f.c), Object.assign({ align: "right" }, z))]);
+        });
+        if (total) rows.push([cell("Total", { bold: true, fill: { color: "F0F3F6" } }), cell(fmt(total.a), { bold: true, align: "right", fill: { color: "F0F3F6" } }), cell(fmt(total.b), { bold: true, align: "right", fill: { color: "F0F3F6" } }), growthOpt(total.a, total.b), cell(fmt(total.c), { bold: true, align: "right", fill: { color: "F0F3F6" } })]);
+        return rows;
+      }
+
+      // cover
+      var cv = P.addSlide(); cv.background = { color: "FFFFFF" };
+      cv.addImage({ data: logo, x: 13.33 / 2 - 1.6, y: 1.2, w: 3.2, h: 3.2 * 317 / 420 });
+      cv.addText("Distributors Comparison", { x: 0, y: 3.9, w: 13.33, h: 0.8, align: "center", fontFace: FONTN, fontSize: 40, bold: true, color: GREEN });
+      cv.addText("Ibn Sina and POS", { x: 0, y: 4.7, w: 13.33, h: 0.4, align: "center", fontFace: FONTN, fontSize: 18, color: INKC });
+      cv.addText(sub, { x: 0, y: 5.3, w: 13.33, h: 0.35, align: "center", fontFace: FONTN, fontSize: 14, color: SUBC });
+      cv.addText(monLong(D.month) + " vs " + monLong(prevMonthKey(D.month)), { x: 0, y: 5.65, w: 13.33, h: 0.35, align: "center", fontFace: FONTN, fontSize: 14, color: SUBC });
+
+      ["ibnsina", "pos"].forEach(function (k) {
+        var title = k === "ibnsina" ? "Ibn Sina" : "POS";
+        var rowsK = rep.list[k], tot = sums(rowsK);
+        var sl = P.addSlide(); head(sl, title, sub);
+        var notes = missingNotes([k]);
+        if (notes.length) sl.addText(notes.join("  "), { x: 0.5, y: 1.38, w: 12.33, h: 0.25, fontFace: FONTN, fontSize: 9, color: "7A5A00", fill: { color: "FFF6E0" } });
+        if (!rowsK.length) { sl.addText("No data for this selection.", { x: 0.5, y: 2, w: 8, h: 0.4, fontFace: FONTN, fontSize: 14, color: SUBC }); return; }
+        var sorted = rowsK.slice().sort(function (x, y) { return lineOrder(x.line_id) - lineOrder(y.line_id) || x.name.localeCompare(y.name, "en", { sensitivity: "base" }); });
+        var flat = flatRows(sorted, "units");
+        var half = Math.ceil(flat.length / 2);
+        if (flat[half - 1] && flat[half - 1].group) half -= 1;
+        var left = flat.slice(0, half), right = flat.slice(half);
+        if (right.length && !right[0].group) right.unshift({ group: lineCode(right[0].row.line_id) + " (continued)" });
+        var cols = ["Product", nm[0], nm[1], "Growth", "Stock"];
+        var tw = [2.75, 0.8, 0.8, 0.85, 0.95], opt = { fontFace: FONTN, fontSize: 8, rowH: 0.165, colW: tw, margin: [1, 4, 1, 4], border: { type: "solid", pt: 0.25, color: "E8EDF1" } };
+        sl.addTable(unitRows(left, cols, null), Object.assign({ x: 0.5, y: 1.65 }, opt));
+        sl.addTable(unitRows(right, cols, { a: tot.prev, b: tot.cur, c: tot.stock }), Object.assign({ x: 6.83, y: 1.65 }, opt));
+        sl.addText("Units come from the distributor weekly files.", { x: 0.5, y: 7.1, w: 8, h: 0.25, fontFace: FONTN, fontSize: 9, color: SUBC });
+      });
+
+      // total value
+      var vs = P.addSlide(); head(vs, "Total Distributors Value", sub);
+      var rows = rep.list.total, rI = sums(rep.list.ibnsina), rPp = sums(rep.list.pos), rT = sums(rows);
+      var vcols = ["Distributor", nm[0], nm[1], "Growth", "Stock value"];
+      function vrow(name, x, bold) {
+        var o = bold ? { bold: true, fill: { color: "F0F3F6" } } : {};
+        var g = growthOpt(x.pv, x.cv); g.options.fontSize = 11; if (bold) g.options.bold = true;
+        return [cell(name, Object.assign({ fontSize: 11 }, o)), cell(fmt(x.pv), Object.assign({ fontSize: 11, align: "right" }, o)), cell(fmt(x.cv), Object.assign({ fontSize: 11, align: "right" }, o)), g, cell(fmt(x.sv), Object.assign({ fontSize: 11, align: "right" }, o))];
+      }
+      function vhead(cols) { return cols.map(function (c, i) { return cell(c, { fontSize: 11, bold: true, color: "FFFFFF", fill: { color: GREEN }, align: i ? "right" : "left" }); }); }
+      var vopt = { fontFace: FONTN, fontSize: 11, rowH: 0.34, colW: [1.5, 1.2, 1.2, 0.9, 1.3], margin: [2, 6, 2, 6], border: { type: "solid", pt: 0.25, color: "E8EDF1" } };
+      vs.addText("Total distributors value", { x: 0.5, y: 1.5, w: 6, h: 0.3, fontFace: FONTN, fontSize: 13, bold: true, color: INKC });
+      vs.addTable([vhead(vcols), vrow("Ibn Sina", rI), vrow("POS", rPp), vrow("Total", rT, true)], Object.assign({ x: 0.5, y: 1.85 }, vopt));
+      var byLine = {};
+      rows.forEach(function (r) { var l = byLine[r.line_id] || (byLine[r.line_id] = { pv: 0, cv: 0, sv: 0 }); l.pv += r.pv; l.cv += r.cv; l.sv += r.sv; });
+      var lrows = [vhead(["Line", nm[0], nm[1], "Growth", "Stock value"])];
+      Object.keys(byLine).sort(function (a, b) { return lineOrder(Number(a)) - lineOrder(Number(b)); }).forEach(function (id) { lrows.push(vrow(lineCode(Number(id)), byLine[id])); });
+      vs.addText("By line", { x: 0.5, y: 3.5, w: 6, h: 0.3, fontFace: FONTN, fontSize: 13, bold: true, color: INKC });
+      vs.addTable(lrows, Object.assign({ x: 0.5, y: 3.85 }, vopt));
+      var labels = ["Ibn Sina", "POS", "Total"];
+      vs.addChart(P.charts.BAR, [
+        { name: nm[0], labels: labels, values: [rI.pv, rPp.pv, rT.pv] },
+        { name: nm[1], labels: labels, values: [rI.cv, rPp.cv, rT.cv] }
+      ], { x: 7.3, y: 1.5, w: 5.5, h: 4.6, barDir: "col", chartColors: ["9FB3C8", GREEN], showLegend: true, legendPos: "t", legendFontSize: 11, catAxisLabelFontSize: 11, valAxisLabelFontSize: 10, valAxisLabelFormatCode: "#,##0", valGridLine: { color: "DFE5EA", size: 0.5 }, barGapWidthPct: 60 });
+      var nn = missingNotes(["ibnsina", "pos"]);
+      if (Object.keys(rep.noPrice).length) nn.push("No approved price in Products (counted as 0): " + Object.keys(rep.noPrice).join(", ") + ".");
+      if (nn.length) vs.addText(nn.join("  "), { x: 0.5, y: 6.3, w: 12.33, h: 0.6, fontFace: FONTN, fontSize: 9, color: "7A5A00", fill: { color: "FFF6E0" }, valign: "top" });
+      vs.addText("Units come from the distributor weekly files. Value = units x approved price in Products.", { x: 0.5, y: 7.1, w: 9, h: 0.25, fontFace: FONTN, fontSize: 9, color: SUBC });
+
+      await P.writeFile({ fileName: "Distributors_Comparison_" + monLabel(D.month) + "_Week" + D.week + ".pptx" });
+      toast("PowerPoint downloaded");
+    } catch (e) {
+      toast("Could not build the PowerPoint: " + (e.message || e));
+    } finally {
+      btn.disabled = !D.month; btn.textContent = old; D.busy = false;
     }
   }
 
@@ -692,4 +806,5 @@
   C.ROUTES.dist = { title: "Distributors", load: loadRoute, render: function () { if (D.loaded) { renderFilters(); renderRoot(); } } };
   $("dist-upload").addEventListener("click", openUpload);
   $("dist-pdf").addEventListener("click", downloadPdf);
+  $("dist-ppt").addEventListener("click", downloadPpt);
 })();
