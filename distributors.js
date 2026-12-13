@@ -373,10 +373,15 @@
       pages.push(el("div", { class: "dpage" }, kids2));
       return pages;
     }
-    // PDF: page 1 = table in two columns, page 2 = full chart
+    // PDF: one page, products A-Z inside each line, table in two columns (no chart)
+    var rowsP = rowsK.slice().sort(function (x, y) {
+      return lineOrder(x.line_id) - lineOrder(y.line_id) || x.name.localeCompare(y.name, "en", { sensitivity: "base" });
+    });
+    flat = flatRows(rowsP, "units");
     var half = Math.ceil(flat.length / 2);
     if (flat[half - 1] && flat[half - 1].group) half -= 1;
     var left = flat.slice(0, half), right = flat.slice(half);
+    if (right.length && !right[0].group) right.unshift({ group: lineCode(right[0].row.line_id) + " (continued)" });
     var body2 = el("div", { class: "dbody cols" }, [
       el("div", {}, [buildTable(left, cols, null)]),
       el("div", {}, [buildTable(right, cols, totalRow)])
@@ -385,11 +390,6 @@
     notes.forEach(function (t) { k1.push(noteBox(t)); });
     k1.push(body2); k1.push(footer());
     pages.push(el("div", { class: "dpage pdf" }, k1));
-    pages.push(el("div", { class: "dpage pdf" }, [
-      pageHeader(title + " - units by product", sub),
-      el("div", { class: "dbody" }, [barChart(topItems(rowsK, 0), nm, { w: 1040, h: 600, bottom: 200, rotate: true, bar: 9, font: 9, fixed: true, label: title + " units" })]),
-      footer()
-    ]));
     return pages;
   }
 
@@ -474,7 +474,7 @@
       if (!window.jspdf) await loadScript("https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js");
       document.body.appendChild(stage);
       var pages = [coverPage()];
-      ["ibnsina", "pos", "total", "value"].forEach(function (k) { buildPages(k, true).forEach(function (p) { pages.push(p); }); });
+      ["ibnsina", "pos", "value"].forEach(function (k) { buildPages(k, true).forEach(function (p) { pages.push(p); }); });
       pages.forEach(function (p) { stage.appendChild(p); });
       await Promise.all(Array.prototype.map.call(stage.querySelectorAll("img"), function (im) {
         return im.complete ? 1 : new Promise(function (r) { im.onload = r; im.onerror = r; });
